@@ -53,6 +53,11 @@
     lastFetch = 0;
   }
 
+  async function getProviderToken() {
+    const { data: { session } } = await db.auth.getSession();
+    return session?.provider_token || null;
+  }
+
   async function signOut() {
     await db.auth.signOut();
     clearCache();
@@ -77,6 +82,7 @@
     signOut,
     requireAuth,
     clearCache,
+    getProviderToken,
     get client() { return db; },
   };
 })();

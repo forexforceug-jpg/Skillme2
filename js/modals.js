@@ -25,15 +25,14 @@
     body.innerHTML = html;
     root.classList.add("is-open");
     document.body.style.overflow = "hidden";
-    wireClose();
   }
   function close() {
     root.classList.remove("is-open");
     document.body.style.overflow = "";
   }
-  function wireClose() {
-    root.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", close));
-  }
+  root.addEventListener("click", e => {
+    if (e.target.closest?.("[data-close]")) close();
+  });
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && root.classList.contains("is-open")) close();
   });
@@ -49,17 +48,31 @@
   }
   function clearError() {
     body.querySelector(".modal__error")?.remove();
+    body.querySelector("[data-resend-confirm]")?.remove();
+  }
+
+  function pageUrl(filename) {
+    const relativePath = window.location.pathname.includes("/pages/")
+      ? filename
+      : `pages/${filename}`;
+    return new URL(relativePath, window.location.href).href;
   }
 
   // ---------- Google OAuth ----------
   async function signInWithGoogle() {
-    const inPages = window.location.pathname.includes("/pages/");
-    const redirectTo = window.location.origin + (inPages ? "/pages/onboarding.html" : "/pages/onboarding.html");
-    const { error } = await db.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo },
-    });
-    if (error) showError(error.message);
+    try {
+      const { error } = await db.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: pageUrl("onboarding.html") },
+      });
+      if (error) {
+        console.error("Google sign-in failed:", error.message);
+        showError(error.message);
+      }
+    } catch (error) {
+      console.error("Google sign-in failed:", error);
+      showError(error.message || "Could not sign in with Google.");
+    }
   }
 
   // ---------- Open auth ----------
@@ -108,6 +121,9 @@
             </button>
           </div>
         </label>
+        <p class="modal__foot" style="margin-top:-0.75rem;text-align:right;">
+          <a href="#" data-forgot-password>Forgot password?</a>
+        </p>
         <button type="submit" class="btn btn--navy btn--block" data-submit>Sign In</button>
       </form>
 
@@ -127,6 +143,34 @@
       openAuth("signup");
     });
 
+    body.querySelector("[data-forgot-password]")?.addEventListener("click", async e => {
+      e.preventDefault();
+      clearError();
+      const email = form.email.value.trim();
+      if (!email) {
+        showError("Enter your email address first, then choose Forgot password.");
+        form.email.focus();
+        return;
+      }
+
+      const resetLink = e.currentTarget;
+      resetLink.textContent = "Sending reset link…";
+      resetLink.setAttribute("aria-disabled", "true");
+      try {
+        const { error } = await db.auth.resetPasswordForEmail(email, {
+          redirectTo: pageUrl("reset-password.html"),
+        });
+        if (error) throw error;
+        toast("If an account exists for that email, a password reset link has been sent.");
+      } catch (err) {
+        console.error("Password reset request failed:", err);
+        showError(err.message || "Could not send a password reset email.");
+      } finally {
+        resetLink.textContent = "Forgot password?";
+        resetLink.removeAttribute("aria-disabled");
+      }
+    });
+
     form.addEventListener("submit", async e => {
       e.preventDefault();
       clearError();
@@ -143,9 +187,39 @@
 
         window.Skillme2.auth.clearCache();
         close();
-        window.location.href = "../pages/my-classes.html";
+        window.location.href = pageUrl("my-classes.html");
       } catch (err) {
-        showError(err.message || "Could not sign in.");
+        console.error("Email sign-in failed:", err);
+        const emailNotConfirmed = err?.code === "email_not_confirmed";
+        showError(emailNotConfirmed
+          ? "Please confirm your email address before signing in."
+          : err.message || "Could not sign in.");
+        if (emailNotConfirmed) {
+          const resendButton = document.createElement("button");
+          resendButton.type = "button";
+          resendButton.className = "btn btn--ghost btn--block";
+          resendButton.dataset.resendConfirm = "";
+          resendButton.textContent = "Resend confirmation email";
+          body.querySelector(".modal__error").after(resendButton);
+          resendButton.addEventListener("click", async () => {
+            resendButton.disabled = true;
+            resendButton.textContent = "Sending…";
+            try {
+              const { error } = await db.auth.resend({
+                type: "signup",
+                email: form.email.value.trim(),
+              });
+              if (error) throw error;
+              toast("Confirmation email sent. Check your inbox and spam folder.");
+              resendButton.textContent = "Confirmation email sent";
+            } catch (resendError) {
+              console.error("Confirmation email resend failed:", resendError);
+              toast("Could not resend confirmation email: " + (resendError.message || "Unknown error."));
+              resendButton.disabled = false;
+              resendButton.textContent = "Resend confirmation email";
+            }
+          });
+        }
         btn.disabled = false;
         btn.textContent = "Sign In";
       }
@@ -235,25 +309,26 @@
       btn.textContent = "Creating account…";
 
       try {
-       const { data, error } = await db.auth.signUp({
-  email,
-  password,
-  options: {
-    data: { name },
-    emailRedirectTo: `${window.location.origin}${window.location.pathname.includes("/pages/") ? "" : "/pages"}/onboarding.html`,
-  },
-});
+        const { data, error } = await db.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { name },
+            emailRedirectTo: pageUrl("onboarding.html"),
+          },
+        });
         if (error) throw error;
 
         if (data.session) {
           close();
-          window.location.href = "../pages/my-classes.html";
+          window.location.href = pageUrl("my-classes.html");
           return;
         }
 
         open(renderCheckEmail(email));
         wireCheckEmail();
       } catch (err) {
+        console.error("Account creation failed:", err);
         showError(err.message || "Could not create account.");
         btn.disabled = false;
         btn.textContent = "Create account";

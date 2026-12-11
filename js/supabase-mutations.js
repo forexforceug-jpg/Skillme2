@@ -234,6 +234,24 @@
 
     await db.from("sessions").insert({ booking_id: bookingId });
 
+    try {
+      const providerToken = await auth.getProviderToken();
+      if (!providerToken) {
+        throw new Error("Google Calendar access was not granted.");
+      }
+      const { error: meetError } = await db.functions.invoke("create-google-meet", {
+        body: { booking_id: bookingId, provider_token: providerToken },
+      });
+      if (meetError) throw meetError;
+    } catch (meetError) {
+      console.error("Google Meet creation failed:", meetError);
+      await createNotification(booking.student_id, "booking_accepted",
+        "Booking confirmed",
+        `Your lesson "${booking.lesson_title_snapshot}" is confirmed. Google Meet setup is pending.`,
+        `/pages/my-classes.html?tab=taking`
+      );
+    }
+
     await createNotification(booking.student_id, "booking_accepted",
       "Booking confirmed",
       `Your lesson "${booking.lesson_title_snapshot}" is confirmed.`,

@@ -1,4 +1,4 @@
-﻿// js/my-classes.js
+// js/my-classes.js
 (function () {
   const db = window.Skillme2DB;
   const auth = window.Skillme2.auth;
@@ -9,59 +9,20 @@
   let session = null;
   let countdownInterval = null;
 
-  // ------------------------------------------------------------
-  // JITSI CONFIG
-  // ------------------------------------------------------------
-  // Using the free public server. When you migrate to a self-hosted
-  // instance with JWT auth, swap the URL and append the token.
-  const JITSI_DOMAIN = "meet.jit.si";
-
-  // Generates a deterministic room name from the booking id.
-  // Both student and mentor derive the same room from the same id,
-  // so no server-side storage is strictly required — but we save it
-  // in bookings.jitsi_room_url so the URL can be audited later.
-  function jitsiRoomFor(bookingId) {
-    // Jitsi room names must be URL-safe. UUIDs already are.
-    return `skillme2-${bookingId}`;
-  }
-
-  function jitsiUrlFor(bookingId, { forHost = false } = {}) {
-    const room = jitsiRoomFor(bookingId);
-    // Config flags disable unneeded UI so the room feels focused.
-    const params = new URLSearchParams({
-      "config.prejoinPageEnabled": "false",
-      "config.startWithAudioMuted": "false",
-      "config.startWithVideoMuted": "false",
-      "config.disableDeepLinking": "true",
-    });
-    if (forHost) params.set("config.startWithAudioMuted", "true");
-    return `https://${JITSI_DOMAIN}/${room}#${params.toString()}`;
-  }
-
-  // Persist the room URL the first time it is generated.
-  async function ensureJitsiRoomUrl(bookingId) {
-    const { data: existing } = await db
-      .from("bookings")
-      .select("jitsi_room_url")
-      .eq("id", bookingId)
-      .single();
-
-    if (existing?.jitsi_room_url) return existing.jitsi_room_url;
-
-    const url = jitsiUrlFor(bookingId);
-    await db.from("bookings").update({ jitsi_room_url: url }).eq("id", bookingId);
-    return url;
-  }
-
-  async function openJitsiRoom(bookingId, { forHost = false } = {}) {
+  async function openGoogleMeetRoom(bookingId) {
     try {
-      const url = await ensureJitsiRoomUrl(bookingId);
-      const target = forHost
-        ? url.replace("#", "#config.startWithAudioMuted=true&")
-        : url;
-      window.open(target, "_blank", "noopener,noreferrer");
+      const { data: booking, error } = await db
+        .from("bookings")
+        .select("google_meet_link")
+        .eq("id", bookingId)
+        .single();
+      if (error) throw error;
+      if (!booking?.google_meet_link) {
+        throw new Error("Google Meet is not ready yet. Please reconnect Google Calendar.");
+      }
+      window.open(booking.google_meet_link, "_blank", "noopener,noreferrer");
     } catch (err) {
-      toast(err.message || "Could not open the lesson room.");
+      toast(err.message || "Could not open the Google Meet room.");
     }
   }
 
@@ -134,7 +95,7 @@
   async function loadTaking(sub = "upcoming") {
     const container = document.getElementById("taking-list");
     if (!container) return;
-    container.innerHTML = `<div class="dash-empty"><p>Loading…</p></div>`;
+    container.innerHTML = `<div class="dash-empty"><p>Loading�</p></div>`;
 
     const { data: bookings } = await db
       .from("bookings")
@@ -159,7 +120,7 @@
     }
 
     if (!list.length) {
-      container.innerHTML = `<div class="dash-empty"><p>No lessons here yet. <a href="../index.html">Browse lessons →</a></p></div>`;
+      container.innerHTML = `<div class="dash-empty"><p>No lessons here yet. <a href="../index.html">Browse lessons ?</a></p></div>`;
       return;
     }
 
@@ -173,7 +134,7 @@
   async function loadTeaching(sub = "requests") {
     const container = document.getElementById("teaching-content");
     if (!container) return;
-    container.innerHTML = `<div class="dash-empty"><p>Loading…</p></div>`;
+    container.innerHTML = `<div class="dash-empty"><p>Loading�</p></div>`;
 
     if (sub === "requests") return loadTeacherRequests(container);
     if (sub === "upcoming") return loadTeacherUpcoming(container);
@@ -245,7 +206,7 @@
         </div>
         <div class="lesson-manage-row__body">
           <div class="lesson-manage-row__title">${h.escapeHtml(l.title)}</div>
-          <div class="lesson-manage-row__meta">${l.categories?.name || "No category"} · ${l.duration_minutes} min · $${Number(l.price).toFixed(2)}</div>
+          <div class="lesson-manage-row__meta">${l.categories?.name || "No category"} � ${l.duration_minutes} min � $${Number(l.price).toFixed(2)}</div>
           <div class="lesson-manage-row__status">
             <span class="status-pill status-pill--${l.status === "published" ? "completed" : l.status === "draft" ? "pending" : "cancelled"}">${l.status}</span>
             <span>${l.booking_count || 0} bookings</span>
@@ -338,7 +299,7 @@
 
     container.querySelector("#save-avail").addEventListener("click", async () => {
       const btn = container.querySelector("#save-avail");
-      btn.disabled = true; btn.textContent = "Saving…";
+      btn.disabled = true; btn.textContent = "Saving�";
 
       const on = [];
       container.querySelectorAll(".avail-slot.is-on").forEach(s => {
@@ -453,7 +414,7 @@
       <div class="booking-card" data-booking="${b.id}" data-start="${b.scheduled_at}" data-end-ms="${endMs}" data-view-as="${viewAs}">
         <div class="booking-card__top">
           <span class="status-pill status-pill--${statusPillClass(status)}">${statusLabel(status)}</span>
-          <span>${h.fmtDate(b.scheduled_at)} · ${b.duration_minutes} min</span>
+          <span>${h.fmtDate(b.scheduled_at)} � ${b.duration_minutes} min</span>
           ${b.is_group ? `<span class="booking-card__group">Group</span>` : ""}
         </div>
         <div class="booking-card__mid">
@@ -481,7 +442,7 @@
         <div class="booking-card__actions">
           ${showJoin ? `<button class="btn btn--navy" data-join="${b.id}">Join Room</button>` : ""}
           ${canConfirm ? `<button class="btn btn--navy" data-confirm="${b.id}">Confirm completion</button>` : ""}
-          ${status === "pending" && viewAs === "student" ? `<span class="booking-card__waiting">Waiting for teacher to accept…</span>` : ""}
+          ${status === "pending" && viewAs === "student" ? `<span class="booking-card__waiting">Waiting for teacher to accept�</span>` : ""}
           ${status === "pending" && viewAs === "teacher" ? `
             <button class="btn btn--navy" data-accept="${b.id}">Accept</button>
             <button class="btn btn--ghost" data-decline="${b.id}">Decline</button>
@@ -506,7 +467,7 @@
           <img src="${student.avatar_url || `https://i.pravatar.cc/80?u=${student.id}`}" alt="">
           <div>
             <div class="booking-card__title">${h.escapeHtml(student.name || "Student")}</div>
-            <div class="booking-card__sub">${h.fmtDate(b.scheduled_at)} · ${b.duration_minutes} min</div>
+            <div class="booking-card__sub">${h.fmtDate(b.scheduled_at)} � ${b.duration_minutes} min</div>
           </div>
         </div>
         ${b.focus ? `<p class="booking-card__focus">"${h.escapeHtml(b.focus)}"</p>` : ""}
@@ -522,7 +483,7 @@
   function wireBookingActions(container, viewAs) {
     container.querySelectorAll("[data-join]").forEach(btn => {
       btn.addEventListener("click", () => {
-        openJitsiRoom(btn.dataset.join, { forHost: viewAs === "teacher" });
+        openGoogleMeetRoom(btn.dataset.join, { forHost: viewAs === "teacher" });
       });
     });
     container.querySelectorAll("[data-confirm]").forEach(btn => {
@@ -565,7 +526,7 @@
   }
 
   // ============================================================
-  // LIVE COUNTDOWN — reveals Join Room button 10 min before
+  // LIVE COUNTDOWN � reveals Join Room button 10 min before
   // ============================================================
   function startCountdownLoop() {
     if (countdownInterval) clearInterval(countdownInterval);
@@ -620,7 +581,7 @@
         btn.dataset.join = card.dataset.booking;
         btn.textContent = "Join Room";
         btn.addEventListener("click", () => {
-          openJitsiRoom(card.dataset.booking, { forHost: viewAs === "teacher" });
+          openGoogleMeetRoom(card.dataset.booking, { forHost: viewAs === "teacher" });
         });
         actions.prepend(btn);
       }
@@ -650,3 +611,4 @@
   if (document.readyState !== "loading") init();
   else document.addEventListener("DOMContentLoaded", init);
 })();
+

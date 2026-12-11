@@ -69,6 +69,7 @@
       ),
     ];
     wrap.innerHTML = chips.join("");
+    wireChipScroller(wrap);
 
     wrap.querySelectorAll(".chip").forEach(chip => {
       chip.addEventListener("click", () => {
@@ -77,6 +78,49 @@
         renderFeed();
       });
     });
+  }
+
+  function wireChipScroller(scroller) {
+    const rail = scroller.parentElement;
+    if (!rail) return;
+
+    let previous = rail.querySelector(".chips-arrow--prev");
+    let next = rail.querySelector(".chips-arrow--next");
+
+    if (!previous || !next) {
+      previous = document.createElement("button");
+      previous.type = "button";
+      previous.className = "chips-arrow chips-arrow--prev";
+      previous.setAttribute("aria-label", "Scroll categories left");
+      previous.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>`;
+
+      next = document.createElement("button");
+      next.type = "button";
+      next.className = "chips-arrow chips-arrow--next";
+      next.setAttribute("aria-label", "Scroll categories right");
+      next.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;
+
+      rail.append(previous, next);
+      previous.addEventListener("click", () => {
+        scroller.scrollBy({ left: -scroller.clientWidth * 0.7, behavior: "smooth" });
+      });
+      next.addEventListener("click", () => {
+        scroller.scrollBy({ left: scroller.clientWidth * 0.7, behavior: "smooth" });
+      });
+      scroller.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update);
+    }
+
+    function update() {
+      const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+      const hasOverflow = maxScroll > 1;
+      rail.classList.toggle("has-overflow", hasOverflow);
+      previous.hidden = !hasOverflow || scroller.scrollLeft <= 4;
+      next.hidden = !hasOverflow || scroller.scrollLeft >= maxScroll - 4;
+    }
+
+    update();
+    requestAnimationFrame(update);
   }
 
   function renderFeed() {
@@ -119,7 +163,7 @@
     return `
       <article class="lesson-card" data-lesson="${l.id}">
         <div class="lesson-card__media">
-          <img src="${l.cover_url || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&q=70"}" alt="" loading="lazy">
+          <img src="${l.cover_url || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&q=70"}" alt="" loading="lazy" decoding="async">
           ${live ? `
             <span class="lesson-card__live">
               <span class="live-dot"></span>
@@ -137,7 +181,7 @@
             <span class="lesson-card__stat">${ICON.clock}${l.duration_minutes} min</span>
           </div>
           <div class="lesson-card__teacher">
-            <img src="${teacher.avatar_url || `https://i.pravatar.cc/60?u=${teacher.id}`}" alt="">
+            <img src="${teacher.avatar_url || `https://i.pravatar.cc/60?u=${teacher.id}`}" alt="" loading="lazy" decoding="async">
             <div>
               <div class="lesson-card__teacher-name">${h.escapeHtml(teacher.name || "Teacher")}</div>
               <div class="lesson-card__teacher-sub">${isGroup ? `Groups up to ${l.max_group_size}` : "1:1 session"}</div>
@@ -172,17 +216,19 @@
     wireGrid();
     wireSearch();
 
-    const [cats, lessons, live] = await Promise.all([
+    const livePromise = loadLiveGroupSessions();
+    const [cats, lessons] = await Promise.all([
       loadCategories(),
       loadLessons(),
-      loadLiveGroupSessions(),
     ]);
 
     allCategories = cats;
     allLessons = lessons;
-    window.__liveGroupSessions = live;
 
     renderChips();
+    renderFeed();
+
+    window.__liveGroupSessions = await livePromise;
     renderFeed();
   }
 

@@ -11,6 +11,7 @@
   let lessonData = null;
   let groupData = null;
   let selectedSlot = null;
+  let openRequestId = 0;
 
   function ensureRoot() {
     if (root) return;
@@ -35,6 +36,7 @@
   }
 
   function close() {
+    openRequestId += 1;
     if (root) root.classList.remove("is-open");
     document.body.style.overflow = "";
     mode = null;
@@ -52,24 +54,37 @@
     }
 
     ensureRoot();
+    const requestId = ++openRequestId;
     mode = "solo";
+    selectedSlot = null;
+    showLoading();
 
-    const { data: lesson } = await db
-      .from("lessons")
-      .select(`
-        id, title, duration_minutes, price, author_id, status,
-        profiles (id, name, avatar_url)
-      `)
-      .eq("id", lessonId)
-      .single();
+    const [lessonResult, wallet] = await Promise.all([
+      db
+        .from("lessons")
+        .select(`
+          id, title, duration_minutes, price, author_id, status,
+          profiles (id, name, avatar_url)
+        `)
+        .eq("id", lessonId)
+        .single(),
+      auth.getWallet(),
+    ]);
+    if (requestId !== openRequestId) return;
+    const lesson = lessonResult.data;
 
-    if (!lesson) { toast("Lesson not found."); return; }
-    if (lesson.author_id === session.id) { toast("You can't book your own lesson."); return; }
+    if (!lesson) {
+      showLoadError(lessonResult.error ? "Could not load this lesson. Please try again." : "Lesson not found.");
+      return;
+    }
+    if (lesson.author_id === session.id) {
+      close();
+      toast("You can't book your own lesson.");
+      return;
+    }
     lessonData = lesson;
 
-    await renderSoloStep();
-    root.classList.add("is-open");
-    document.body.style.overflow = "hidden";
+    await renderSoloStep(wallet, requestId);
   }
 
   async function openGroup(groupSessionId) {
@@ -81,35 +96,76 @@
     }
 
     ensureRoot();
+    const requestId = ++openRequestId;
     mode = "group";
+    showLoading();
 
-    const { data: gs } = await db
-      .from("group_sessions")
-      .select(`
-        *, 
-        lessons (id, title, duration_minutes, price, author_id, profiles (id, name, avatar_url))
-      `)
-      .eq("id", groupSessionId)
-      .single();
+    const [groupResult, wallet] = await Promise.all([
+      db
+        .from("group_sessions")
+        .select(`
+          id, lesson_id, scheduled_at, seats_taken, max_seats, current_price,
+          teacher_id, status, duration_minutes,
+          lessons (id, title, duration_minutes, price, author_id, profiles (id, name, avatar_url))
+        `)
+        .eq("id", groupSessionId)
+        .single(),
+      auth.getWallet(),
+    ]);
+    if (requestId !== openRequestId) return;
+    const gs = groupResult.data;
 
-    if (!gs) { toast("Session not found."); return; }
-    if (gs.teacher_id === session.id) { toast("You can't book your own lesson."); return; }
-    if (gs.status !== "open") { toast("This session is no longer open."); return; }
+    if (!gs) {
+      showLoadError(groupResult.error ? "Could not load this group session. Please try again." : "Session not found.");
+      return;
+    }
+    if (gs.teacher_id === session.id) {
+      close();
+      toast("You can't book your own lesson.");
+      return;
+    }
+    if (gs.status !== "open") {
+      close();
+      toast("This session is no longer open.");
+      return;
+    }
     groupData = gs;
 
-    await renderGroupStep();
+    renderGroupStep(wallet);
+  }
+
+  function showLoading() {
+    const body = document.getElementById("booking-modal-body");
+    body.innerHTML = `
+      <div class="booking-modal__loading" role="status" aria-live="polite">
+        <div class="skeleton skeleton--line" style="height:140px"></div>
+        <p>Loading booking details…</p>
+      </div>
+    `;
     root.classList.add("is-open");
     document.body.style.overflow = "hidden";
   }
 
-  async function renderSoloStep() {
+  function showLoadError(message) {
+    document.getElementById("booking-modal-body").innerHTML =
+      `<p class="booking-modal__error">${h.escapeHtml(message)}</p>`;
+  }
+
+  async function renderSoloStep(wallet, requestId) {
     const body = document.getElementById("booking-modal-body");
-    const wallet = await auth.getWallet();
     const balance = Number(wallet?.balance || 0);
     const price = Number(lessonData.price);
     const canAfford = balance >= price;
 
-    const slots = await getAvailableSlots(lessonData.author_id, lessonData.duration_minutes);
+    let slots;
+    try {
+      slots = await getAvailableSlots(lessonData.author_id, lessonData.duration_minutes);
+    } catch (error) {
+      if (requestId === openRequestId) showLoadError("Could not load available times. Please try again.");
+      console.error("Could not load teacher booking availability:", error);
+      return;
+    }
+    if (requestId !== openRequestId) return;
 
     body.innerHTML = `
       <div class="modal__header">
@@ -184,9 +240,8 @@
     });
   }
 
-  async function renderGroupStep() {
+  function renderGroupStep(wallet) {
     const body = document.getElementById("booking-modal-body");
-    const wallet = await auth.getWallet();
     const balance = Number(wallet?.balance || 0);
     const price = Number(groupData.current_price);
     const canAfford = balance >= price;
@@ -268,20 +323,24 @@
   // Reads teacher_availability, subtracts confirmed/pending bookings,
   // and returns the next 14 days of open slots.
   async function getAvailableSlots(teacherId, durationMinutes) {
-    const { data: availability } = await db
-      .from("teacher_availability")
-      .select("*")
-      .eq("profile_id", teacherId)
-      .eq("is_active", true);
-
+    const [availabilityResult, bookingsResult] = await Promise.all([
+      db
+        .from("teacher_availability")
+        .select("day_of_week, start_time, end_time")
+        .eq("profile_id", teacherId)
+        .eq("is_active", true),
+      db
+        .from("bookings")
+        .select("scheduled_at, duration_minutes")
+        .eq("teacher_id", teacherId)
+        .in("status", ["pending", "confirmed"])
+        .gte("scheduled_at", new Date().toISOString()),
+    ]);
+    const availability = availabilityResult.data;
+    if (availabilityResult.error) throw availabilityResult.error;
     if (!availability?.length) return [];
-
-    const { data: bookings } = await db
-      .from("bookings")
-      .select("scheduled_at, duration_minutes, status")
-      .eq("teacher_id", teacherId)
-      .in("status", ["pending", "confirmed"])
-      .gte("scheduled_at", new Date().toISOString());
+    if (bookingsResult.error) throw bookingsResult.error;
+    const bookings = bookingsResult.data;
 
     const busy = (bookings || []).map(b => ({
       start: new Date(b.scheduled_at).getTime(),

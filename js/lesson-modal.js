@@ -4,6 +4,7 @@
   const h = window.Skillme2.helpers;
 
   let root = null;
+  let openRequestId = 0;
 
   const ICON = {
     like: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>`,
@@ -37,48 +38,65 @@
   }
 
   function close() {
+    openRequestId += 1;
     if (root) root.classList.remove("is-open");
     document.body.style.overflow = "";
   }
 
   async function open(lessonId) {
     ensureRoot();
+    const requestId = ++openRequestId;
     const body = document.getElementById("lesson-modal-body");
-    body.innerHTML = `<div class="skeleton skeleton--line" style="height:200px"></div>`;
+    body.innerHTML = `
+      <div class="lesson-modal__loading" role="status" aria-live="polite">
+        <div class="skeleton skeleton--line" style="height:200px"></div>
+        <p>Loading lesson…</p>
+      </div>
+    `;
+    root.classList.add("is-open");
+    document.body.style.overflow = "hidden";
 
-    const { data: lesson } = await db
+    const { data: lesson, error: lessonError } = await db
       .from("lessons")
       .select(`
-        *,
+        id, title, description, cover_url, level, duration_minutes, price,
+        group_mode, what_youll_learn, preparation_notes, author_id,
         categories (id, slug, name),
         profiles (id, name, avatar_url, bio, likes_count, lessons_taught, verification)
       `)
       .eq("id", lessonId)
       .single();
 
+    if (requestId !== openRequestId) return;
     if (!lesson) {
-      body.innerHTML = `<p style="padding:2rem;">Lesson not found.</p>`;
-      root.classList.add("is-open");
+      body.innerHTML = `<p class="lesson-modal__load-error">${lessonError ? "Could not load this lesson. Please try again." : "Lesson not found."}</p>`;
       return;
     }
 
-    const { data: sessions } = await db
-      .from("group_sessions")
-      .select("*")
-      .eq("lesson_id", lessonId)
-      .in("status", ["open", "full"])
-      .gte("scheduled_at", new Date().toISOString())
-      .order("scheduled_at", { ascending: true })
-      .limit(5);
-
-    // Real availability for the teacher
-    const { data: availability } = await db
-      .from("teacher_availability")
-      .select("day_of_week, start_time, end_time")
-      .eq("profile_id", lesson.author_id)
-      .eq("is_active", true)
-      .order("day_of_week", { ascending: true })
-      .order("start_time", { ascending: true });
+    const [sessionsResult, availabilityResult] = await Promise.all([
+      db
+        .from("group_sessions")
+        .select("id, scheduled_at, seats_taken, max_seats, current_price")
+        .eq("lesson_id", lessonId)
+        .in("status", ["open", "full"])
+        .gte("scheduled_at", new Date().toISOString())
+        .order("scheduled_at", { ascending: true })
+        .limit(5),
+      db
+        .from("teacher_availability")
+        .select("day_of_week, start_time, end_time")
+        .eq("profile_id", lesson.author_id)
+        .eq("is_active", true)
+        .order("day_of_week", { ascending: true })
+        .order("start_time", { ascending: true }),
+    ]);
+    if (requestId !== openRequestId) return;
+    if (sessionsResult.error || availabilityResult.error) {
+      body.innerHTML = `<p class="lesson-modal__load-error">Could not load lesson availability. Please close and try again.</p>`;
+      return;
+    }
+    const sessions = sessionsResult.data;
+    const availability = availabilityResult.data;
 
     const teacher = lesson.profiles || {};
     const isGroup = lesson.group_mode !== "solo_only";
@@ -180,8 +198,6 @@
       });
     });
 
-    root.classList.add("is-open");
-    document.body.style.overflow = "hidden";
   }
 
   function renderAvailabilityPreview(avail) {

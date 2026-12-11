@@ -1,5 +1,5 @@
-﻿/* ============================================
-   SKILLME2 â€” SUB-PAGE STYLES
+/* ============================================
+   SKILLME2 — SUB-PAGE STYLES
    ============================================ */
 
 .page-head {
@@ -17,7 +17,7 @@
   font-size: 2rem;
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: #fff;
+  color: var(--text-primary);
   margin: 0.4rem 0 0.5rem;
 }
 
@@ -40,7 +40,7 @@
 
 .stat-card {
   padding: 1.5rem;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   border: 1px solid var(--surface-line);
   border-radius: 12px;
   display: flex;
@@ -59,7 +59,7 @@
 .stat-card__value {
   font-size: 1.85rem;
   font-weight: 800;
-  color: #fff;
+  color: var(--text-primary);
   letter-spacing: -0.03em;
   font-feature-settings: "tnum";
   line-height: 1;
@@ -75,14 +75,14 @@
   border: 1px solid var(--surface-line);
   border-radius: 12px;
   overflow: hidden;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   margin-bottom: 2rem;
 }
 
 .table-title {
   font-size: 1.05rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-primary);
   padding: 1.25rem 1.5rem;
   border-bottom: 1px solid var(--surface-line);
   margin: 0;
@@ -112,7 +112,7 @@
   border-bottom: 1px solid var(--surface-line);
 }
 .data-table tr:last-child td { border-bottom: none; }
-.data-table strong { color: #fff; font-weight: 600; }
+.data-table strong { color: var(--text-primary); font-weight: 600; }
 
 .status-pill {
   display: inline-block;
@@ -159,7 +159,7 @@
 .payout-cta h3 {
   font-size: 1.1rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-primary);
   margin-bottom: 0.35rem;
 }
 .payout-cta p {
@@ -178,7 +178,7 @@
 .inbox-list {
   border: 1px solid var(--surface-line);
   border-radius: 12px;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   overflow-y: auto;
   max-height: 600px;
 }
@@ -186,7 +186,7 @@
 .inbox-thread {
   border: 1px solid var(--surface-line);
   border-radius: 12px;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -226,7 +226,7 @@
 .inbox-item__name {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--text-primary);
   margin-bottom: 0.2rem;
 }
 .inbox-item__preview {
@@ -249,7 +249,7 @@
   align-items: center;
   gap: 1.25rem;
   padding: 1.25rem 1.5rem;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   border: 1px solid var(--surface-line);
   border-radius: 12px;
   transition: all 0.18s ease;
@@ -271,7 +271,7 @@
 .class-item__title {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-primary);
   margin-bottom: 0.25rem;
 }
 .class-item__sub {
@@ -319,11 +319,11 @@
 }
 .settings-nav__item:hover {
   background: var(--surface-panel-hover);
-  color: #fff;
+  color: var(--text-primary);
 }
 .settings-nav__item.is-active {
   background: var(--surface-panel-hover);
-  color: #fff;
+  color: var(--text-primary);
   font-weight: 600;
   border-left: 2px solid var(--gold);
 }
@@ -336,7 +336,7 @@
 .settings-panel h2 {
   font-size: 1.35rem;
   font-weight: 800;
-  color: #fff;
+  color: var(--text-primary);
   letter-spacing: -0.02em;
   margin-bottom: 0.5rem;
 }
@@ -373,10 +373,10 @@
 .settings-form select {
   width: 100%;
   padding: 0.75rem 0.95rem;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   border: 1px solid var(--surface-line-strong);
   border-radius: 8px;
-  color: #fff;
+  color: var(--text-primary);
   font-size: 0.9rem;
   font-family: inherit;
   transition: all 0.18s ease;
@@ -414,7 +414,7 @@
 .settings-row strong {
   display: block;
   font-size: 0.85rem;
-  color: #fff;
+  color: var(--text-primary);
   margin-bottom: 0.25rem;
 }
 .settings-row span {
@@ -456,7 +456,7 @@
   font-size: 2.25rem;
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: #fff;
+  color: var(--text-primary);
   margin: 0.5rem 0 0.5rem;
 }
 
@@ -469,7 +469,7 @@
 .legal-doc h2 {
   font-size: 1.1rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-primary);
   margin: 2rem 0 0.75rem;
   letter-spacing: -0.01em;
 }
@@ -499,7 +499,7 @@
   border-radius: 14px;
   overflow: hidden;
   margin-bottom: 2.5rem;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
 }
 .article__cover img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -510,7 +510,7 @@
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.03em;
-  color: #fff;
+  color: var(--text-primary);
   margin-bottom: 1.5rem;
 }
 
@@ -528,7 +528,7 @@
 .article__meta strong {
   display: block;
   font-size: 0.9rem;
-  color: #fff;
+  color: var(--text-primary);
 }
 .article__meta span {
   font-size: 0.8rem;
@@ -548,7 +548,7 @@
   margin: 2rem 0;
   font-size: 1.15rem;
   font-style: italic;
-  color: #fff;
+  color: var(--text-primary);
   line-height: 1.6;
 }
 
@@ -577,7 +577,7 @@
   gap: 0.5rem;
   margin: 1.5rem 0 2rem;
   padding: 0.55rem 1rem;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   border: 1px solid var(--surface-line-strong);
   border-radius: 8px;
   color: var(--text-secondary);
@@ -587,7 +587,7 @@
 }
 .back-btn:hover {
   background: var(--surface-panel-hover);
-  color: #fff;
+  color: var(--text-primary);
   border-color: var(--gold);
 }
 .back-btn svg {
@@ -634,7 +634,7 @@
   height: 200px;
   border-radius: 16px;
   object-fit: cover;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   border: 1px solid var(--surface-line-strong);
 }
 
@@ -647,7 +647,7 @@
 .mentor-profile__name {
   font-size: 2rem;
   font-weight: 800;
-  color: #fff;
+  color: var(--text-primary);
   letter-spacing: -0.03em;
   margin-bottom: 0.5rem;
 }
@@ -673,7 +673,7 @@
 .mentor-stat__value {
   font-size: 1.35rem;
   font-weight: 800;
-  color: #fff;
+  color: var(--text-primary);
   font-feature-settings: "tnum";
 }
 .mentor-stat__label {
@@ -696,7 +696,7 @@
 .mentor-profile__section h2 {
   font-size: 1.1rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-primary);
   letter-spacing: -0.01em;
   margin-bottom: 1rem;
 }
@@ -717,7 +717,7 @@
   padding-left: 1.25rem;
   font-size: 1.05rem;
   font-style: italic;
-  color: #fff;
+  color: var(--text-primary);
   line-height: 1.6;
 }
 
@@ -730,12 +730,12 @@
   display: flex;
   justify-content: space-between;
   padding: 0.75rem 1rem;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   border: 1px solid var(--surface-line);
   border-radius: 8px;
   font-size: 0.875rem;
 }
-.mentor-availability__day { color: #fff; font-weight: 600; }
+.mentor-availability__day { color: var(--text-primary); font-weight: 600; }
 .mentor-availability__time { color: var(--text-secondary); font-feature-settings: "tnum"; }
 
 .mentor-profile__empty {
@@ -749,7 +749,7 @@
 
 .mentor-review {
   padding: 1.25rem;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   border: 1px solid var(--surface-line);
   border-radius: 10px;
   margin-bottom: 0.75rem;
@@ -762,7 +762,7 @@
 }
 .mentor-review__head strong {
   font-size: 0.9rem;
-  color: #fff;
+  color: var(--text-primary);
 }
 .mentor-review__stars {
   color: var(--gold);
@@ -792,14 +792,14 @@
 .article__body h2 {
   font-size: 1.35rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-primary);
   margin: 2rem 0 1rem;
   letter-spacing: -0.02em;
 }
 .article__body h3 {
   font-size: 1.1rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-primary);
   margin: 1.5rem 0 0.75rem;
 }
 .article__body ul, .article__body ol {
@@ -820,14 +820,14 @@
   margin: 1.5rem 0;
 }
 .article__body code {
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   padding: 0.15rem 0.4rem;
   border-radius: 4px;
   font-size: 0.9em;
   color: var(--accent-mint);
 }
 .article__body pre {
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   padding: 1.25rem;
   border-radius: 10px;
   overflow-x: auto;
@@ -872,7 +872,7 @@
 .next-lesson__title {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #fff;
+  color: var(--text-primary);
   letter-spacing: -0.02em;
   margin: 0.35rem 0 0.25rem;
 }
@@ -906,7 +906,7 @@
   border: 1px solid rgba(201, 162, 74, 0.3);
   color: var(--gold);
 }
-.notice-banner strong { color: #fff; margin-right: 0.35rem; }
+.notice-banner strong { color: var(--text-primary); margin-right: 0.35rem; }
 
 /* ---------- MENTOR CHIP LIST ---------- */
 .mentor-chip-list {
@@ -919,7 +919,7 @@
   align-items: center;
   gap: 0.85rem;
   padding: 0.85rem 1rem;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   border: 1px solid var(--surface-line);
   border-radius: 10px;
   transition: all 0.15s ease;
@@ -941,7 +941,7 @@
 .mentor-chip__body strong {
   display: block;
   font-size: 0.9rem;
-  color: #fff;
+  color: var(--text-primary);
   margin-bottom: 0.15rem;
 }
 .mentor-chip__body span {
@@ -967,14 +967,14 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   border: 1px solid var(--surface-line);
   border-radius: 8px;
   font-size: 0.875rem;
   color: var(--text-muted);
 }
 .checklist-item.is-done {
-  color: #fff;
+  color: var(--text-primary);
   border-color: rgba(20, 184, 122, 0.3);
   background: rgba(20, 184, 122, 0.06);
 }
@@ -1006,13 +1006,13 @@
   display: flex;
   justify-content: space-between;
   padding: 0.75rem 1rem;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   border: 1px solid var(--surface-line);
   border-radius: 8px;
   font-size: 0.85rem;
 }
 .availability-view__day {
-  color: #fff;
+  color: var(--text-primary);
   font-weight: 600;
 }
 .availability-view__times {
@@ -1048,7 +1048,7 @@
 }
 .slot {
   padding: 0.45rem 0.85rem;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   border: 1px solid var(--surface-line-strong);
   border-radius: 6px;
   font-size: 0.78rem;
@@ -1064,7 +1064,7 @@
 .slot.is-on {
   background: var(--accent-teal);
   border-color: var(--accent-teal);
-  color: #fff;
+  color: var(--text-primary);
 }
 /* ============================================================
    SKILLME2 - LESSON COUNTDOWN + ZOOM REVEAL
@@ -1091,7 +1091,7 @@
 .lesson-countdown__value {
   font-size: 1.05rem;
   font-weight: 800;
-  color: #fff;
+  color: var(--text-primary);
   letter-spacing: -0.02em;
 }
 .lesson-countdown.is-imminent {
@@ -1142,7 +1142,7 @@
   align-items: center;
   gap: 1.25rem;
   padding: 1rem 1.25rem;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   border: 1px solid var(--surface-line);
   border-radius: 12px;
   transition: border-color 0.15s ease;
@@ -1174,7 +1174,7 @@
 .lesson-manage-row__title {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-primary);
   margin-bottom: 0.25rem;
 }
 .lesson-manage-row__meta {
@@ -1213,7 +1213,7 @@
   flex-direction: column;
   gap: 0.85rem;
   padding: 1.15rem 1.35rem;
-  background: var(--surface-panel);
+  background: var(--bg-panel);
   border: 1px solid var(--surface-line);
   border-radius: 12px;
   transition: border-color 0.15s ease;
@@ -1262,7 +1262,7 @@
 .booking-card__title {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-primary);
   margin-bottom: 0.15rem;
 }
 .booking-card__sub {
@@ -1453,7 +1453,7 @@
 .create-dropdown strong {
   display: block;
   font-size: 0.9rem;
-  color: #fff;
+  color: var(--text-primary);
   font-weight: 600;
   margin-bottom: 0.15rem;
 }
@@ -1486,7 +1486,7 @@
 .lesson-countdown__value {
   font-size: 1.05rem;
   font-weight: 800;
-  color: #fff;
+  color: var(--text-primary);
   letter-spacing: -0.02em;
 }
 .lesson-countdown.is-imminent {
@@ -1593,7 +1593,7 @@
 }
 .chip.is-active {
   background: #fff;
-  border-color: #fff;
+  border-color: var(--text-primary);
   color: var(--navy-950);
   font-weight: 700;
 }
@@ -1685,7 +1685,7 @@
 .course-row__title {
   font-size: 1rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-primary);
   margin-bottom: 0.3rem;
 }
 .course-row__meta {
@@ -1840,3 +1840,4 @@
     font-size: 0.78rem !important;
   }
 }
+

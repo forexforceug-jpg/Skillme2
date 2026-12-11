@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    SKILLME2 - MY CLASSES
    Self-contained styling for the hub page.
    ============================================================ */
@@ -10,7 +10,7 @@
   align-items: flex-end;
   gap: 2rem;
   padding: 2rem 0 1.5rem;
-  border-bottom: 1px solid var(--surface-line);
+  border-bottom: 1px solid var(--border-medium);
   margin-bottom: 1.5rem;
   flex-wrap: wrap;
 }
@@ -39,8 +39,8 @@
   right: 0;
   z-index: 50;
   min-width: 320px;
-  background: var(--navy-850);
-  border: 1px solid var(--surface-line-strong);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-medium);
   border-radius: 12px;
   padding: 0.5rem;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
@@ -59,7 +59,7 @@
 .create-dropdown svg {
   flex-shrink: 0;
   margin-top: 0.15rem;
-  color: var(--gold);
+  color: var(--star-orange);
 }
 .create-dropdown strong {
   display: block;
@@ -79,7 +79,7 @@
 .mc-tabs {
   display: flex;
   gap: 0;
-  border-bottom: 1px solid var(--surface-line);
+  border-bottom: 1px solid var(--border-medium);
   margin-bottom: 0;
   overflow-x: auto;
   scrollbar-width: none;
@@ -104,8 +104,8 @@
 }
 .mc-tabs__item:hover { color: #fff; }
 .mc-tabs__item.is-active {
-  color: var(--gold);
-  border-bottom-color: var(--gold);
+  color: var(--star-orange);
+  border-bottom-color: var(--star-orange);
 }
 
 /* ---------- SUB TABS ---------- */
@@ -124,8 +124,8 @@
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--text-secondary);
-  background: var(--surface-panel);
-  border: 1px solid var(--surface-line);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-medium);
   border-radius: 999px;
   white-space: nowrap;
   cursor: pointer;
@@ -134,12 +134,12 @@
 }
 .mc-subtabs__item:hover {
   color: #fff;
-  border-color: var(--surface-line-strong);
+  border-color: var(--border-medium);
 }
 .mc-subtabs__item.is-active {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--navy-950);
+  background: var(--star-orange);
+  border-color: var(--star-orange);
+  color: var(--bg-dark);
   font-weight: 700;
 }
 
@@ -153,8 +153,8 @@
   flex-direction: column;
   gap: 0.85rem;
   padding: 1.15rem 1.35rem;
-  background: var(--surface-panel);
-  border: 1px solid var(--surface-line);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-medium);
   border-radius: 12px;
   transition: border-color 0.15s ease;
 }
@@ -194,7 +194,7 @@
   height: 52px;
   border-radius: 10px;
   object-fit: cover;
-  background: var(--navy-800);
+  background: var(--bg-dark);
   flex-shrink: 0;
 }
 .booking-card__title {
@@ -212,7 +212,7 @@
   color: var(--text-secondary);
   font-style: italic;
   padding-left: 0.85rem;
-  border-left: 2px solid var(--gold);
+  border-left: 2px solid var(--star-orange);
   line-height: 1.5;
   margin: 0;
 }
@@ -223,7 +223,7 @@
   gap: 0.5rem;
   flex-wrap: wrap;
   padding-top: 0.85rem;
-  border-top: 1px solid var(--surface-line);
+  border-top: 1px solid var(--border-medium);
 }
 .booking-card__actions .btn {
   padding: 0.6rem 1.15rem;
@@ -233,7 +233,7 @@
   margin-left: auto;
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--gold);
+  color: var(--star-orange);
   font-feature-settings: "tnum";
 }
 .booking-card__waiting {
@@ -312,8 +312,8 @@
   align-items: center;
   gap: 1.25rem;
   padding: 1rem 1.25rem;
-  background: var(--surface-panel);
-  border: 1px solid var(--surface-line);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-medium);
   border-radius: 12px;
   transition: border-color 0.15s ease;
   flex-wrap: wrap;
@@ -325,7 +325,7 @@
   height: 62px;
   border-radius: 8px;
   overflow: hidden;
-  background: var(--navy-800);
+  background: var(--bg-dark);
   flex-shrink: 0;
 }
 .lesson-manage-row__cover img {
@@ -406,7 +406,7 @@
   font-weight: 600;
   color: var(--text-muted);
   background: transparent;
-  border: 1px solid var(--surface-line);
+  border: 1px solid var(--border-medium);
   border-radius: 6px;
   font-feature-settings: "tnum";
   cursor: pointer;
@@ -414,8 +414,8 @@
   transition: all 0.15s ease;
 }
 .avail-slot:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--star-orange);
+  color: var(--star-orange);
 }
 .avail-slot.is-on {
   background: rgba(13, 115, 119, 0.2);
@@ -435,7 +435,7 @@
 }
 .status-pill--pending {
   background: rgba(201, 162, 74, 0.15);
-  color: var(--gold);
+  color: var(--star-orange);
   border: 1px solid rgba(201, 162, 74, 0.3);
 }
 .status-pill--confirmed {
@@ -460,11 +460,11 @@
   text-align: center;
   color: var(--text-muted);
   font-size: 0.9rem;
-  border: 1px dashed var(--surface-line-strong);
+  border: 1px dashed var(--border-medium);
   border-radius: 12px;
 }
 .dash-empty a {
-  color: var(--gold);
+  color: var(--star-orange);
   font-weight: 600;
 }
 
@@ -508,3 +508,102 @@
     text-align: left;
   }
 }
+
+/* YouTube-style dashboard overrides for the current shared page markup */
+.page-head {
+  min-height: 220px;
+  align-items: flex-end;
+  padding: 3.5rem 0 2rem;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(241, 196, 15, 0.12), transparent 28rem),
+    linear-gradient(135deg, rgba(255,255,255,0.025), transparent 65%);
+  border-bottom: 1px solid var(--surface-line);
+  margin-bottom: 0;
+}
+
+.tabs,
+.subtabs {
+  border-bottom: 1px solid var(--surface-line);
+  margin-bottom: 1.25rem;
+}
+
+.tabs__item,
+.subtabs__item {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 0;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.tabs__item {
+  padding: 0.9rem 1.25rem;
+  border-bottom: 2px solid transparent;
+}
+
+.tabs__item.is-active {
+  color: #fff;
+  border-bottom-color: #fff;
+}
+
+.subtabs {
+  display: flex;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0.75rem 0;
+}
+
+.subtabs__item {
+  border: 1px solid var(--surface-line);
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.82rem;
+}
+
+.subtabs__item.is-active {
+  background: #fff;
+  border-color: #fff;
+  color: #0f0f0f;
+  font-weight: 700;
+}
+
+.booking-card,
+.lesson-manage-row,
+.course-row {
+  border: 1px solid var(--surface-line);
+  border-radius: 14px;
+  background: var(--surface-panel);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.booking-card:hover,
+.lesson-manage-row:hover,
+.course-row:hover {
+  background: var(--surface-panel-hover);
+  border-color: var(--surface-line-strong);
+}
+
+.booking-card--request {
+  border-color: rgba(241, 196, 15, 0.45);
+  background: rgba(241, 196, 15, 0.055);
+}
+
+.lesson-countdown {
+  background: var(--navy-850);
+  border-color: var(--surface-line-strong);
+}
+
+.lesson-countdown.is-imminent {
+  background: rgba(52, 199, 89, 0.08);
+  border-color: rgba(52, 199, 89, 0.35);
+}
+
+
+
+
+
+
+
+
